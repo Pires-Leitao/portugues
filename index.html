@@ -890,34 +890,35 @@ const ENTREGA={
 const BOXI=`<path d="M4 13l2.2-7.2A1.5 1.5 0 0 1 7.6 4.7h8.8a1.5 1.5 0 0 1 1.4 1.1L20 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 13h4.5l1.2 2.2h4.6l1.2-2.2H20M12 12V6.5M9.6 8.7L12 6.3l2.4 2.4" ${P}/>`;
 const boxA=(l,cls)=>`<a class="pill ${cls||'box'}" href="${ENTREGA[l.id]}" target="_blank" rel="noopener">${ico(BOXI)}Caixa de entrega de atividades</a>`;
 /* entrega direta (pedido do professor, 20/12/2026): Google Apps Script do professor (tools/entrega/).
-   r = implementação «Receção» (acesso: qualquer pessoa): recebe o PDF e devolve uma chave;
-   c = implementação «Confirmação» (acesso: contas do instituto): identifica o aluno e passa o PDF para a pasta do curso.
-   Só fora do claude.ai (aí a página não se pode ligar a outros sítios). O formulário do curso fica como alternativa. */
+   A página abre um separador e envia-lhe a ficha (POST de formulário, modo «direto») para a implementação
+   «Confirmação» (c, acesso: só contas do instituto): o aluno chega identificado e o PDF fica na pasta do curso.
+   (A versão em dois passos, com a implementação «Receção» aberta a qualquer pessoa, não funciona: a Junta
+   exige sempre iniciar sessão. r fica só como registo.) Só fora do claude.ai. O formulário fica como alternativa. */
 const ENVIO={
   r:'https://script.google.com/macros/s/AKfycbyP0IgpfdzjZnlfrW3lPaN0QIpXX7D7g1iyQu92A0LiNoVyr2QU8OGjEOyJLQ2azR_h/exec',
   c:'https://script.google.com/a/macros/g.educaand.es/s/AKfycbzDrOV47st2NMGuraLruovNMpF3dvOmf27VKFcC85Rhv76oOd9CAz_Np-jXmGXnxH5r/exec'};
 window.ENVIO=ENVIO;
 const SEND=`<path d="M4.5 11.2L19.5 4.5l-4.6 15-3.6-6.2zM11.3 13.3l8.2-8.8" ${P}/>`;
-const temEnvio=()=>!!(ENVIO.r&&ENVIO.c)&&!(window.claude&&window.claude.use);
+const temEnvio=()=>!!ENVIO.c&&!(window.claude&&window.claude.use);
 const b64=buf=>{const u=new Uint8Array(buf);let t='';for(let i=0;i<u.length;i+=0x8000)t+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(t)};
 function tabMsg(w,t,m,cor){cor=cor||'#0d47a1';try{w.document.open();w.document.write(`<!DOCTYPE html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${t}</title></head><body style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#f4f7fc;color:#0f2547;margin:0;padding:32px 18px"><div style="max-width:560px;margin:0 auto;background:#fff;border-radius:22px;padding:28px 30px;box-shadow:0 4px 18px rgba(0,0,0,.07);border-top:6px solid ${cor}"><p style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5a6b85;font-weight:700;margin:0 0 6px">IES Valle del Azahar · Português Segunda Língua Estrangeira</p><h1 style="font-size:24px;margin:0 0 12px;color:${cor}">${t}</h1><p style="font-size:16px;line-height:1.5">${m}</p></div></body></html>`);w.document.close()}catch(e){}}
 async function entregar(I,fname,make,meta,btn){
   if(btn.disabled)return;btn.disabled=true;
-  const w=window.open('','_blank');
+  const nome='psle-entrega-'+Date.now(),w=window.open('',nome);
   if(w)tabMsg(w,'A entregar a ficha…','A preparar a tua ficha corrigida. Não feches este separador.');
   const st=$('aest'),say=(h,cls)=>{st.hidden=false;st.className='est'+(cls?' '+cls:'');st.innerHTML=h};
-  say('A preparar e a enviar a ficha…');
   const fail=m=>{say(`${m} Usa a alternativa: carrega em <b>Descarregar a ficha (PDF)</b> e envia-a pela <b>Caixa de entrega de atividades</b> (formulário).`,'ko');
     if(w&&!w.closed)tabMsg(w,'Não foi possível entregar a ficha',`${m} Volta à página da atividade e usa a alternativa: descarrega a ficha em PDF e envia-a pela caixa de entrega (formulário).`,'#b3261e');
     btn.disabled=false;const d=$('aalt');if(d)d.open=true};
+  if(!w)return fail('O navegador bloqueou o separador da entrega (permite as janelas emergentes desta página e tenta outra vez).');
+  say('A preparar e a enviar a ficha…');
   try{await loadScript(JSPDF)}catch(e){return fail('Não foi possível preparar o PDF (verifica a ligação à internet).')}
   let bytes;try{bytes=make(I)}catch(e){console.error(e);return fail('Não foi possível preparar o PDF.')}
-  const body=new URLSearchParams({c:I.l.id,uni:`${LAB(I.l)} ${I.u}`,sec:meta.sec||'',at:meta.at||'',n:meta.n||'',t:meta.t||'',nota:meta.nota||'',f:fname,d:b64(bytes)});
-  let res=null;try{const r=await fetch(ENVIO.r,{method:'POST',body});res=await r.json()}catch(e){return fail('A ficha não chegou ao servidor do professor.')}
-  if(!res||!res.ok||!res.k)return fail((res&&res.erro?res.erro+' ':'')+'O servidor do professor não aceitou a ficha.');
-  const url=ENVIO.c+'?k='+encodeURIComponent(res.k);
-  say(`A ficha já chegou. Falta só <b>confirmar</b> com a tua conta do instituto no separador do Google que se abriu. Se não o vês, <a href="${esc(url)}" target="_blank" rel="noopener">abre a confirmação aqui</a>.`,'ok');
-  if(w&&!w.closed){try{w.location.href=url}catch(e){}}
+  const f=document.createElement('form');f.method='POST';f.action=ENVIO.c;f.target=nome;f.acceptCharset='UTF-8';f.hidden=true;
+  const add=(k,v)=>{const x=document.createElement('input');x.type='hidden';x.name=k;x.value=v==null?'':String(v);f.appendChild(x)};
+  add('modo','direto');add('c',I.l.id);add('uni',`${LAB(I.l)} ${I.u}`);add('sec',meta.sec);add('at',meta.at);add('n',meta.n);add('t',meta.t);add('nota',meta.nota);add('f',fname);add('d',b64(bytes));
+  document.body.appendChild(f);try{f.submit()}catch(e){f.remove();return fail('Não foi possível abrir a entrega.')}f.remove();
+  say(`A ficha foi enviada para o separador do Google. Confirma lá que aparece <b>Ficha entregue ✓</b>.<br>Se o Google te pediu para iniciar sessão, depois de entrares volta aqui e carrega outra vez em <b>Entregar ao professor</b>.`,'ok');
   btn.disabled=false;
 }
 /* liga os botões do bloco de entrega: descarregar e, se houver, entregar ao professor */
@@ -926,8 +927,8 @@ function bindSend(I,fname,make,meta){
   const b=$('aent');if(b)b.addEventListener('click',()=>entregar(I,fname,make||buildPdf,meta,b));
 }
 const sendBox=(l,note)=>temEnvio()?`<div class="send"><h3>Entrega a ficha ao professor</h3>
-      <ol><li>Carrega em <b>Entregar ao professor</b>.</li>
-      <li>Abre-se um separador do Google: se te pedir, entra com o teu <b>correio do instituto</b>.</li>
+      <ol><li>Antes de entregar, confirma que tens a sessão do Google iniciada com o teu <b>correio do instituto</b> (por exemplo, abrindo o <a href="https://drive.google.com" target="_blank" rel="noopener">Google Drive</a>).</li>
+      <li>Carrega em <b>Entregar ao professor</b>: abre-se um separador do Google que recebe a tua ficha. Se o Google te pedir para iniciar sessão, entra com o teu correio do instituto, volta aqui e carrega outra vez no botão.</li>
       <li>Quando vires <b>Ficha entregue ✓</b>, a tua ficha corrigida já está na pasta do <b>${l.n}</b>. Podes fechar esse separador.</li></ol>
       <div class="sb"><button class="pill box" id="aent" type="button">${ico(SEND)}Entregar ao professor</button><button class="pill soft" id="apdf" type="button">${ico(DL)}Descarregar a ficha (PDF)</button></div>
       <p class="est" id="aest" role="status" hidden></p>

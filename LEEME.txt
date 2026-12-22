@@ -1,0 +1,72 @@
+PORTUGUÊS SEGUNDA LÍNGUA ESTRANGEIRA — Juan Antonio Mora Leitão · IES Valle del Azahar
+
+Esta carpeta contiene la web completa, lista para alojarla en cualquier servicio de páginas estáticas
+(Netlify, GitHub Pages o el servidor web del centro). No necesita base de datos ni programación.
+
+Contenido:
+  index.html     la página principal (ábrela para entrar en la web)
+  logo.png, hero.jpg   imágenes
+  fichas/        fichas de gramática en PDF y los datos de cada curso
+  atividades/    actividades de los apartados «Exercícios»
+  leituras/      textos de «Compreensão escrita»
+  orais/         audios (MP3) y preguntas de «Compreensão oral»
+  escritas/      tareas de «Expressão escrita» y traducciones del español (la ficha PDF para escribir a mano se genera al pulsar el botón)
+  recursos/      documentos de «Recursos extra» de Bachillerato (presentaciones e infografías del profesor;
+                 el PDF se genera al pulsar el botón)
+  vocabulario/   juegos de «Vocabulário» y, en vocabulario/img/, las imágenes de las fichas ilustradas
+                 (el PDF de cada ficha se genera al pulsar el botón)
+
+En Bachillerato, cada módulo tiene además «Recursos extra»: los vídeos del canal de YouTube del profesor
+(@Leitao2712), que se abren en YouTube, y sus presentaciones e infografías, que se ven en la web y se
+descargan en PDF.
+
+Importante:
+  - Sube SIEMPRE la carpeta completa: si falta una subcarpeta, la web no carga los contenidos.
+  - Para probarla en tu ordenador, no basta con hacer doble clic en index.html: algunos navegadores
+    bloquean los archivos locales. Usa el servicio de alojamiento o un pequeño servidor local.
+  - ENTREGA DE LAS ACTIVIDADES: al corregir una actividad (Exercícios, comprensiones escritas y orales,
+    juegos de vocabulario), el alumno pulsa «Entregar ao professor». La web abre una pestaña de Google y
+    le pasa la ficha corregida, dentro de la dirección, al programa del profesor (Apps Script, archivo
+    «Caixa de entrega - Apps Script.gs», implementación «Confirmação», solo cuentas del instituto).
+    El alumno queda identificado por su cuenta y el PDF se guarda en la carpeta de su curso, dentro de
+    «Caixa de entrega — Português (web)», con una fila en la hoja «Registo de entregas». El alumno debe
+    tener la sesión del instituto iniciada; si Google se la pide, después vuelve a pulsar el botón.
+    Desde el 21/12/2026 es la ÚNICA forma de entregar las actividades (ya no hay formulario alternativo).
+    Además, el botón «Descarregar a ficha (PDF)» le da al alumno su propia copia corregida (para guardarla
+    en el ordenador o en una memoria USB y revisar sus errores), antes o después de entregarla.
+    Si la entrega falla, el alumno puede descargar la ficha en PDF y avisar al profesor. La dirección del
+    programa está en index.html (constante ENVIO, campo c). En la vista de claude.ai no aparece: allí
+    solo se puede descargar la ficha.
+  - Los formularios de Google de cada curso (constante ENTREGA de index.html) sirven ahora solo para
+    los archivos que hacen los alumnos: las diapositivas de los proyectos.
+
+En 2.º de Bachillerato, el último módulo es «PAU (Provas de Acesso à Universidade)»: un botón que abre
+la carpeta de Google Drive del profesor con los materiales de la PAU (enlace en index.html, campo pau).
+
+PROYECTOS (exposiciones orales en grupo): al final de las unidades de cada curso (1 en 1.º y 2.º ESO,
+2 en el resto). Cada proyecto tiene su página con el desafío, los pasos, los papeles, frases y vocabulario
+útiles, y tres PDF que se generan al pulsar el botón: ficha del proyecto, rúbrica del profesor (una por
+alumno; criterios 2.1, 3.1, 3.2, 4.1/4.2 y 6.1) y autoevaluación + coevaluación. Los grupos entregan su
+trabajo por el formulario de su curso (botón verde del proyecto): diapositivas en PDF o, en 1.º y 2.º ESO,
+también la fotografía del cartel (cartulina) o del folleto. Proyectos (22/12/2026): 1.º ESO «Viagem a um país
+de língua portuguesa»; 2.º ESO «Guia turístico de uma cidade lusófona»; 3.º ESO «Festivais do mundo lusófono»
+y «Heróis do planeta»; 4.º ESO «Mãos que ajudam: o voluntariado e as ONG no mundo» y «Cientistas de língua
+portuguesa»; 1.º Bach «Vidas que deixaram marca» y «Missão planeta: o ambiente nas nossas mãos»; 2.º Bach
+«Se eu fosse ministro/a» y «50 anos de democracia».
+
+APÉNDICE: todos los cursos terminan con la ficha común «Equivalências ortográficas entre o português e o
+espanhol» (un solo PDF para todos: fichas/EQUIV_PT_ES.pdf).
+
+Los audios de «Compreensão oral» creados para la web usan la voz sintética «dii» (OpenVoiceOS), con licencia
+CC BY-NC-SA 4.0: uso educativo, no comercial, citando la autoría. Los audios del banco de Moodle del
+profesor (orais/*-m1.mp3, *-m2.mp3: reportajes de RTP Ensina, SIC Notícias, etc.) son documentos
+auténticos que se usan con fines educativos.
+
+Banco de actividades de Moodle del profesor:
+  - Gramática de 1.º y 2.º de Bachillerato: en cada módulo, al final de «Exercícios», la ficha
+    «Avaliação final» reúne todas las actividades del módulo.
+  - Comprensiones escritas y orales: repartidas entre 3.º ESO y 2.º Bachillerato según su nivel.
+  - Para regenerar estas fichas: python3 convert_gram.py / convert_comp.py (carpeta de trabajo del banco)
+    y después node tools/add_mo.js. Ver las notas técnicas del proyecto.
+
+Las instrucciones paso a paso están en la guía que acompaña a este paquete.
